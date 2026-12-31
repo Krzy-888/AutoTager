@@ -153,6 +153,45 @@ class Target_Detector:
                         fontsize=12,
                         color='blue')
         plt.show()
+    def get_fig(self,img_path):
+        fig, ax = plt.subplots()
+        IMG = cv2.imread(img_path,0)
+        ax.imshow(IMG, cmap="gray")
+        colors = {
+            'DL':'r','TL':'c','TR':'m','DR':'y','center':'lightgreen',
+            'DL_t':'r','TL_t':'c','TR_t':'m','DR_t':'y','center_t':'lightgreen'
+        }
+        targets = self.Targets_in_IMG[img_path]
+        for target_id,target in targets.items():
+            for kay,point in target.items():
+                if kay!='ID':
+                    ax.scatter(point[0],point[1],c=colors[kay])
+                    if kay=='center':
+                        ax.text(point[0]+2,point[1]+2,str(target_id),
+                        fontsize=12,
+                        color='blue')
+        ax.axis("off")
+        return fig, ax
+    def get_fig_directly_from_IMG(self,IMG):
+        fig, ax = plt.subplots()
+        # IMG = cv2.imread(img_path,0)
+        ax.imshow(IMG, cmap="gray")
+        colors = {
+            'DL':'r','TL':'c','TR':'m','DR':'y','center':'lightgreen',
+            'DL_t':'r','TL_t':'c','TR_t':'m','DR_t':'y','center_t':'lightgreen'
+        }
+        targets = self.Targets_in_IMG['Direct_IMG']
+        for target_id,target in targets.items():
+            for kay,point in target.items():
+                if kay!='ID':
+                    ax.scatter(point[0],point[1],c=colors[kay])
+                    if kay=='center':
+                        ax.text(point[0]+2,point[1]+2,str(target_id),
+                        fontsize=12,
+                        color='blue')
+        ax.axis("off")
+        return fig, ax
+    
     def look_4_targest_directly_from_IMG(self,img):
         _, binary = cv2.threshold(
                     img,
@@ -177,9 +216,14 @@ class Target_Detector:
             )
             points = approx.reshape(-1,2)
             target = self.get_all_vector_point(points,binary_ORG)
-            targets[target['ID']] = target
-        self.Targets_in_IMG['Direct_IMG'] = targets
-
+            if target:
+                targets[target['ID']] = target
+        if targets:
+            self.Targets_in_IMG['Direct_IMG'] = targets
+    def any_targets(self):
+        if self.Targets_in_IMG:
+            return True
+        return False
     def look_4_targets(self,img_path):
         Test_0 = cv2.imread(img_path,0)
         _, binary = cv2.threshold(
@@ -205,5 +249,7 @@ class Target_Detector:
             )
             points = approx.reshape(-1,2)
             target = self.get_all_vector_point(points,binary_ORG)
-            targets[target['ID']] = target
-        self.Targets_in_IMG[img_path] = targets
+            if target:
+                targets[target['ID']] = target
+        if targets:
+            self.Targets_in_IMG[img_path] = targets
