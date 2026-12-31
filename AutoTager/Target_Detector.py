@@ -137,6 +137,49 @@ class Target_Detector:
                         fontsize=12,
                         color='blue')
         plt.show()
+    def visualize_targets_directly_from_IMG(self,IMG):
+        plt.imshow(IMG, cmap="gray")
+        colors = {
+            'DL':'r','TL':'c','TR':'m','DR':'y','center':'lightgreen',
+            'DL_t':'r','TL_t':'c','TR_t':'m','DR_t':'y','center_t':'lightgreen'
+        }
+        targets = self.Targets_in_IMG['Direct_IMG']
+        for target_id,target in targets.items():
+            for kay,point in target.items():
+                if kay!='ID':
+                    plt.scatter(point[0],point[1],c=colors[kay])
+                    if kay=='center':
+                        plt.text(point[0]+2,point[1]+2,str(target_id),
+                        fontsize=12,
+                        color='blue')
+        plt.show()
+    def look_4_targest_directly_from_IMG(self,img):
+        _, binary = cv2.threshold(
+                    img,
+                    0,
+                    255,
+                    cv2.THRESH_BINARY + cv2.THRESH_OTSU
+                )
+        binary = cv2.bitwise_not(binary)
+        contours, hierarchy = cv2.findContours(
+            binary,
+            cv2.RETR_EXTERNAL,
+            cv2.CHAIN_APPROX_SIMPLE
+        )
+        binary_ORG = cv2.bitwise_not(binary)
+        targets = {}
+        for cnt in contours:
+            epsilon = 0.02 * cv2.arcLength(cnt, True)
+            approx = cv2.approxPolyDP(
+                cnt,
+                epsilon,
+                True
+            )
+            points = approx.reshape(-1,2)
+            target = self.get_all_vector_point(points,binary_ORG)
+            targets[target['ID']] = target
+        self.Targets_in_IMG['Direct_IMG'] = targets
+
     def look_4_targets(self,img_path):
         Test_0 = cv2.imread(img_path,0)
         _, binary = cv2.threshold(
