@@ -5,6 +5,9 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "AutoTager"
 version = "0.1.0"
+description = "Alternative for ArUco Markers"
+readme = "README.md"
+license = "MIT"
 dependencies = [
     "matplotlib",
     "opencv-python-headless",
@@ -13,3 +16,4 @@ dependencies = [
 
 [tool.setuptools.packages.find]
 where = ["."]
+include = ["AutoTager*"]
