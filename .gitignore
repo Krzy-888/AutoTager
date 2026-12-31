@@ -223,4 +223,6 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 NewTarget_12.png
+Test_IMG_1.png
+Test_IMG_2.png
 Test.py
